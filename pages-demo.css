@@ -1,0 +1,8 @@
+.intro { margin: 0 0 24px; color: #3e5b54; max-width: 65ch; }
+.demo-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.demo-actions button.secondary { color: #175945; background: #e8f4ed; }
+.step { margin: 0 0 14px; color: #486158; }
+.metric { margin-bottom: 0; }
+.metrics { margin-bottom: 18px; }
+footer { margin-top: 26px; }
+footer a { color: #175945; }
