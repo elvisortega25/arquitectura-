@@ -1,0 +1,28 @@
+PRAGMA foreign_keys=ON;
+CREATE TABLE IF NOT EXISTS locations(id INTEGER PRIMARY KEY, name TEXT UNIQUE, web INTEGER NOT NULL DEFAULT 0);
+CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY, name TEXT UNIQUE, password TEXT NOT NULL, role TEXT CHECK(role IN ('Administrador','Gerente','Secretaria de operaciones')), location INTEGER REFERENCES locations(id), active INTEGER DEFAULT 1);
+CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY, user INTEGER REFERENCES users(id), expires INTEGER);
+CREATE TABLE IF NOT EXISTS products(id INTEGER PRIMARY KEY, sku TEXT UNIQUE, name TEXT, price INTEGER CHECK(price>=0), minimum INTEGER CHECK(minimum>=0));
+CREATE TABLE IF NOT EXISTS customers(id INTEGER PRIMARY KEY, name TEXT, contact TEXT);
+CREATE TABLE IF NOT EXISTS suppliers(id INTEGER PRIMARY KEY, name TEXT, contact TEXT);
+CREATE TABLE IF NOT EXISTS supplier_products(supplier INTEGER REFERENCES suppliers(id), product INTEGER REFERENCES products(id), PRIMARY KEY(supplier,product));
+CREATE TABLE IF NOT EXISTS inventory(location INTEGER REFERENCES locations(id), product INTEGER REFERENCES products(id), stock INTEGER NOT NULL CHECK(stock>=0), PRIMARY KEY(location,product));
+CREATE TABLE IF NOT EXISTS quotas(id TEXT PRIMARY KEY, location INTEGER REFERENCES locations(id), product INTEGER REFERENCES products(id), remaining INTEGER CHECK(remaining>=0), state TEXT CHECK(state IN ('Activo','Bloqueado','Cerrado')));
+CREATE UNIQUE INDEX IF NOT EXISTS quota_open ON quotas(location,product) WHERE state!='Cerrado';
+CREATE TABLE IF NOT EXISTS orders(id TEXT PRIMARY KEY, channel TEXT, location INTEGER REFERENCES locations(id), customer INTEGER REFERENCES customers(id), guest TEXT, state TEXT, reason TEXT DEFAULT '', created TEXT DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE IF NOT EXISTS order_lines(order_id TEXT REFERENCES orders(id), product INTEGER REFERENCES products(id), quantity INTEGER CHECK(quantity>0), price INTEGER CHECK(price>=0), PRIMARY KEY(order_id,product));
+CREATE TABLE IF NOT EXISTS reservations(order_id TEXT REFERENCES orders(id), product INTEGER REFERENCES products(id), quantity INTEGER CHECK(quantity>0), PRIMARY KEY(order_id,product));
+CREATE TABLE IF NOT EXISTS purchases(id INTEGER PRIMARY KEY, location INTEGER REFERENCES locations(id), supplier INTEGER REFERENCES suppliers(id), state TEXT);
+CREATE TABLE IF NOT EXISTS purchase_lines(purchase INTEGER REFERENCES purchases(id), product INTEGER REFERENCES products(id), quantity INTEGER CHECK(quantity>0), PRIMARY KEY(purchase,product));
+CREATE TABLE IF NOT EXISTS transfers(id INTEGER PRIMARY KEY, source INTEGER REFERENCES locations(id), target INTEGER REFERENCES locations(id), product INTEGER REFERENCES products(id), quantity INTEGER CHECK(quantity>0), state TEXT, CHECK(source!=target));
+CREATE TABLE IF NOT EXISTS counts(id INTEGER PRIMARY KEY, location INTEGER REFERENCES locations(id), product INTEGER REFERENCES products(id), recorded INTEGER, counted INTEGER, actor TEXT, created TEXT DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE IF NOT EXISTS movements(id INTEGER PRIMARY KEY, location INTEGER REFERENCES locations(id), product INTEGER REFERENCES products(id), delta INTEGER, origin TEXT, actor TEXT, created TEXT DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE IF NOT EXISTS events(id TEXT PRIMARY KEY, location INTEGER REFERENCES locations(id), payload TEXT, state TEXT, reason TEXT DEFAULT '', created TEXT DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE IF NOT EXISTS incidents(id INTEGER PRIMARY KEY, location INTEGER REFERENCES locations(id), event TEXT, payload TEXT, reason TEXT, state TEXT DEFAULT 'Abierta', created TEXT DEFAULT CURRENT_TIMESTAMP, UNIQUE(event,payload));
+CREATE TABLE IF NOT EXISTS sync_state(location INTEGER PRIMARY KEY REFERENCES locations(id), last_sync TEXT, pending INTEGER);
+CREATE TABLE IF NOT EXISTS audit(id INTEGER PRIMARY KEY, actor TEXT, operation TEXT, details TEXT, created TEXT DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE IF NOT EXISTS settings(key TEXT PRIMARY KEY, value TEXT);
+CREATE TABLE IF NOT EXISTS indicators(id INTEGER PRIMARY KEY, name TEXT, baseline TEXT, target TEXT);
+CREATE TABLE IF NOT EXISTS evidence(id INTEGER PRIMARY KEY, kind TEXT, period TEXT, result TEXT, source TEXT, created TEXT DEFAULT CURRENT_TIMESTAMP);
+
+CREATE TABLE IF NOT EXISTS sync_receipts(location INTEGER REFERENCES locations(id), arrived TEXT, pending INTEGER, PRIMARY KEY(location,arrived,pending));

@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Comercial Andina · {{ "Caja Norte" if branch else "Central" }}</title>
+  <link rel="stylesheet" href="/static/styles.css">
+  <script src="/static/operations.js" defer></script>
+  <script src="/static/app.js" defer></script>
+</head>
+<body data-branch="{{ branch or '' }}">
+  <aside>
+    <a class="brand" href="#"><span>CA</span> Comercial Andina</a>
+    <p class="instance">{{ "Sucursal Norte" if branch else "Oficina central" }}</p>
+    <nav aria-label="Secciones" id="nav"></nav>
+  </aside>
+  <main>
+    <header><p>{{ "VENTAS DE SUCURSAL" if branch else "GESTIÓN COMERCIAL" }}</p><h1 id="title"></h1><div id="session"></div></header>
+    <p id="status" role="status"></p>
+    <section id="content"></section>
+  </main>
+</body>
+</html>
