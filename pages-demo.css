@@ -6,3 +6,8 @@
 .metrics { margin-bottom: 18px; }
 footer { margin-top: 26px; }
 footer a { color: #175945; }
+.live-access { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between; }
+.live-access h2 { margin-bottom: 4px; }
+.live-access p { margin: 0; color: #486158; }
+.live-link { display: inline-block; padding: 10px 15px; border-radius: 8px; background: #20624d; color: white; font-weight: 650; text-decoration: none; }
+.live-link:hover, .live-link:focus-visible { background: #153f33; }
